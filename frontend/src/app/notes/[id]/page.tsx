@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { notesAPI, Note } from '@/lib/api';
-import { getUser } from '@/lib/auth';
+import { getUser, isAuthenticated, removeToken } from '@/lib/auth';
 import { ArrowLeft, Trash2, Calendar, User } from 'lucide-react';
 
 export default function NoteDetail() {
@@ -15,6 +15,11 @@ export default function NoteDetail() {
   const user = getUser();
 
   useEffect(() => {
+    // Check authentication before fetching note
+    if (!isAuthenticated()) {
+      router.push('/login');
+      return;
+    }
     fetchNote();
   }, []);
 
@@ -24,7 +29,13 @@ export default function NoteDetail() {
       const data = await notesAPI.getById(id);
       setNote(data);
     } catch (error: any) {
-      setError(error.response?.data?.error || 'Error fetching note');
+      // If unauthorized, redirect to login
+      if (error.response?.status === 401) {
+        removeToken();
+        router.push('/login');
+      } else {
+        setError(error.response?.data?.error || 'Error fetching note');
+      }
     } finally {
       setLoading(false);
     }

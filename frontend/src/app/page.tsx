@@ -18,14 +18,25 @@ export default function Home() {
       setNotes(data || []);
     } catch (error: any) {
       console.error('Error fetching notes:', error);
-      // Even if there's an error, just show empty notes
-      setNotes([]);
+      // If unauthorized, redirect to login
+      if (error.response?.status === 401) {
+        removeToken();
+        router.push('/login');
+      } else {
+        // Even if there's an error, just show empty notes
+        setNotes([]);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    // Check authentication before fetching notes
+    if (!isAuthenticated()) {
+      router.push('/login');
+      return;
+    }
     fetchNotes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -101,11 +112,11 @@ export default function Home() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-6">All Notes</h2>
+        <h2 className="text-3xl font-bold text-gray-800 mb-6">My Notes</h2>
         
         {notes.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No notes yet. Be the first to create one!</p>
+            <p className="text-gray-500 text-lg">No notes yet. Create your first note!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

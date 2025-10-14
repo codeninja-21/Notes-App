@@ -1,6 +1,6 @@
-# Notes Sharing App
+# Private Notes App
 
-A full-stack notes sharing application with authentication, built using **Golang**, **PostgreSQL**, **Next.js**, and **Docker**.
+A full-stack **private notes** application with authentication, built using **Golang**, **PostgreSQL**, **Next.js**, and **Docker**. Each user can only view, edit, and delete their own notes.
 
 ## Features
 
@@ -9,11 +9,11 @@ A full-stack notes sharing application with authentication, built using **Golang
   - `POST /register` - Register new user
   - `POST /login` - Login and receive JWT token
   
-- **Notes API**
+- **Notes API (All require JWT authentication)**
   - `POST /notes` - Create note (requires JWT)
-  - `GET /notes` - Get all notes
-  - `GET /notes/{id}` - Get single note by ID
-  - `DELETE /notes/{id}` - Delete note (owner only)
+  - `GET /notes` - Get authenticated user's notes only (requires JWT)
+  - `GET /notes/{id}` - Get single note by ID (owner only, requires JWT)
+  - `DELETE /notes/{id}` - Delete note (owner only, requires JWT)
 
 - **Logging System (Mandatory)**
   - Every request is logged to PostgreSQL `logs` table
@@ -29,12 +29,13 @@ A full-stack notes sharing application with authentication, built using **Golang
 - User registration and login
 - JWT token management (localStorage)
 - CRUD operations for notes
-- View all notes (with author info)
-- View note details
-- Delete own notes
+- View **only your own notes** (private notes)
+- View note details (owner only)
+- Delete own notes (owner only)
 - **Bonus:** Image URL support for notes
 - Modern, responsive UI with TailwindCSS
 - Lucide React icons
+- Authentication guards on all protected pages
 
 ### Deployment (Docker)
 - Multi-container Docker setup with `docker-compose`
@@ -232,12 +233,13 @@ Content-Type: application/json
 }
 ```
 
-#### Get All Notes
+#### Get All Notes (Protected - Owner Only)
 ```http
 GET /notes
+Authorization: Bearer <JWT_TOKEN>
 ```
 
-**Response:**
+**Response (only returns authenticated user's notes):**
 ```json
 [
   {
@@ -253,9 +255,10 @@ GET /notes
 ]
 ```
 
-#### Get Note by ID
+#### Get Note by ID (Protected - Owner Only)
 ```http
 GET /notes/{id}
+Authorization: Bearer <JWT_TOKEN>
 ```
 
 #### Delete Note (Protected - Owner Only)
@@ -370,10 +373,12 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 
 - **Password Hashing:** bcrypt with default cost
 - **JWT Authentication:** HS256 algorithm, 7-day expiration
-- **Authorization Middleware:** Protected routes require valid JWT
-- **Owner-only Delete:** Users can only delete their own notes
+- **Authorization Middleware:** All notes endpoints require valid JWT
+- **Private Notes:** Users can only view, edit, and delete their own notes
+- **Owner-only Access:** All note operations are restricted to the note owner
 - **Masked Logging:** Authorization headers are masked in logs
 - **CORS:** Configured for frontend access
+- **Frontend Guards:** Redirects to login if not authenticated
 
 ## Testing the Application
 
@@ -390,12 +395,14 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 - Fill in title, content, and optional image URL
 - Submit the form
 
-### 4. View Notes
-- All notes are displayed on the home page
+### 4. View Your Notes
+- Only your own notes are displayed on the home page
+- Other users cannot see your notes
 - Click "View" to see note details
 
-### 5. Delete Notes
+### 5. Delete Your Notes
 - You can only delete your own notes
+- Other users cannot access or delete your notes
 - Click the delete button on your notes
 
 ### 6. Check Logs
@@ -441,8 +448,9 @@ services:
 - [ ] User profile management
 - [ ] Email verification
 - [ ] Password reset
-- [ ] Note sharing with other users
-- [ ] Real-time updates with WebSockets
+- [ ] Note editing functionality
+- [ ] Optional note sharing with specific users
+- [ ] Export notes as PDF/Markdown
 
 ## License
 

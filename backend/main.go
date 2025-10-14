@@ -35,13 +35,11 @@ func main() {
 	r.HandleFunc("/register", handlers.Register).Methods("POST", "OPTIONS")
 	r.HandleFunc("/login", handlers.Login).Methods("POST", "OPTIONS")
 
-	// Public notes routes (GET)
-	r.HandleFunc("/notes", handlers.GetNotes).Methods("GET", "OPTIONS")
-	r.HandleFunc("/notes/{id}", handlers.GetNoteByID).Methods("GET", "OPTIONS")
-
-	// Protected routes (require JWT)
+	// Protected routes (require JWT) - All notes endpoints are now private
 	protected := r.PathPrefix("").Subrouter()
 	protected.Use(middleware.AuthMiddleware)
+	protected.HandleFunc("/notes", handlers.GetNotes).Methods("GET", "OPTIONS")
+	protected.HandleFunc("/notes/{id}", handlers.GetNoteByID).Methods("GET", "OPTIONS")
 	protected.HandleFunc("/notes", handlers.CreateNote).Methods("POST", "OPTIONS")
 	protected.HandleFunc("/notes/{id}", handlers.DeleteNote).Methods("DELETE", "OPTIONS")
 
