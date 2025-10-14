@@ -35,53 +35,31 @@ api.interceptors.response.use(
   }
 );
 
-export interface User {
-  id: number;
-  username: string;
-  created_at: string;
-}
-
-export interface Note {
-  id: number;
-  user_id: number;
-  title: string;
-  content: string;
-  image_url?: string;
-  created_at: string;
-  updated_at: string;
-  username?: string;
-}
-
-export interface LoginResponse {
-  token: string;
-  user: User;
-}
-
 export const authAPI = {
-  register: async (username: string, password: string) => {
+  register: async (username, password) => {
     const response = await api.post('/register', { username, password });
     return response.data;
   },
-  login: async (username: string, password: string): Promise<LoginResponse> => {
+  login: async (username, password) => {
     const response = await api.post('/login', { username, password });
     return response.data;
   },
 };
 
 export const notesAPI = {
-  getAll: async (): Promise<Note[]> => {
+  getAll: async () => {
     const response = await api.get('/notes');
     return response.data;
   },
-  getById: async (id: number): Promise<Note> => {
+  getById: async (id) => {
     const response = await api.get(`/notes/${id}`);
     return response.data;
   },
-  create: async (title: string, content: string, image_url?: string) => {
+  create: async (title, content, image_url) => {
     const response = await api.post('/notes', { title, content, image_url });
     return response.data;
   },
-  delete: async (id: number) => {
+  delete: async (id) => {
     const response = await api.delete(`/notes/${id}`);
     return response.data;
   },

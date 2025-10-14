@@ -12,7 +12,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -22,7 +22,7 @@ export default function Register() {
       console.log('Registration successful:', response);
       // Auto redirect to login
       router.push('/login');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Registration error:', error);
       if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
         setError('Connection timeout. Backend tidak merespon dalam 10 detik.');

@@ -20,7 +20,7 @@ export default function NewNote() {
     }
   }, [router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -28,7 +28,7 @@ export default function NewNote() {
     try {
       await notesAPI.create(title, content, imageUrl || undefined);
       router.push('/');
-    } catch (error: any) {
+    } catch (error) {
       setError(error.response?.data?.error || 'Error creating note');
     } finally {
       setLoading(false);

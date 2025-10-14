@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { notesAPI, Note } from '@/lib/api';
+import { notesAPI } from '@/lib/api';
 import { isAuthenticated, getUser, removeToken } from '@/lib/auth';
 import { PlusCircle, LogOut, Trash2, Eye } from 'lucide-react';
 
 export default function Home() {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const user = getUser();
@@ -16,7 +16,7 @@ export default function Home() {
     try {
       const data = await notesAPI.getAll();
       setNotes(data || []);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching notes:', error);
       // If unauthorized, redirect to login
       if (error.response?.status === 401) {
@@ -46,13 +46,13 @@ export default function Home() {
     router.push('/login');
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete this note?')) return;
     
     try {
       await notesAPI.delete(id);
       setNotes(notes.filter(note => note.id !== id));
-    } catch (error: any) {
+    } catch (error) {
       alert(error.response?.data?.error || 'Error deleting note');
     }
   };

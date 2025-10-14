@@ -13,7 +13,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -23,7 +23,7 @@ export default function Login() {
       setToken(response.token);
       setUser(response.user);
       router.push('/');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Login error:', error);
       if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
         setError('Connection timeout. Please check if backend is running.');
@@ -94,7 +94,7 @@ export default function Login() {
 
         <div className="mt-6 text-center">
           <p className="text-gray-600">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <button
               onClick={() => router.push('/register')}
               className="text-indigo-600 hover:text-indigo-700 font-medium"
