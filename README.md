@@ -1,6 +1,6 @@
-# Private Notes App
+# Notes Sharing App
 
-A full-stack **private notes** application with authentication, built using **Golang**, **PostgreSQL**, **Next.js**, and **Docker**. Each user can only view, edit, and delete their own notes.
+A full-stack **notes sharing** application with authentication, built using **Golang**, **PostgreSQL**, **Next.js**, and **Docker**. All users can view all notes, but only the owner can delete their own notes.
 
 ## Features
 
@@ -11,8 +11,8 @@ A full-stack **private notes** application with authentication, built using **Go
   
 - **Notes API (All require JWT authentication)**
   - `POST /notes` - Create note (requires JWT)
-  - `GET /notes` - Get authenticated user's notes only (requires JWT)
-  - `GET /notes/{id}` - Get single note by ID (owner only, requires JWT)
+  - `GET /notes` - Get all notes from all users (requires JWT)
+  - `GET /notes/{id}` - Get single note by ID (any authenticated user can view, requires JWT)
   - `DELETE /notes/{id}` - Delete note (owner only, requires JWT)
 
 - **Logging System (Mandatory)**
@@ -25,12 +25,12 @@ A full-stack **private notes** application with authentication, built using **Go
     - Response body
     - Response status code
 
-### Frontend (Next.js + TypeScript + TailwindCSS)
+### Frontend (Next.js + JSX + TailwindCSS)
 - User registration and login
 - JWT token management (localStorage)
 - CRUD operations for notes
-- View **only your own notes** (private notes)
-- View note details (owner only)
+- View **all notes from all users** (shared notes)
+- View note details (all authenticated users can view)
 - Delete own notes (owner only)
 - **Bonus:** Image URL support for notes
 - Modern, responsive UI with TailwindCSS
@@ -60,7 +60,7 @@ A full-stack **private notes** application with authentication, built using **Go
 **Frontend:**
 - Next.js 14.1
 - React 18
-- TypeScript
+- JSX (JavaScript)
 - TailwindCSS
 - Axios (HTTP client)
 - Lucide React (icons)
@@ -233,13 +233,13 @@ Content-Type: application/json
 }
 ```
 
-#### Get All Notes (Protected - Owner Only)
+#### Get All Notes (Protected - Shared)
 ```http
 GET /notes
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-**Response (only returns authenticated user's notes):**
+**Response (returns all notes from all users):**
 ```json
 [
   {
@@ -255,11 +255,13 @@ Authorization: Bearer <JWT_TOKEN>
 ]
 ```
 
-#### Get Note by ID (Protected - Owner Only)
+#### Get Note by ID (Protected - Shared)
 ```http
 GET /notes/{id}
 Authorization: Bearer <JWT_TOKEN>
 ```
+
+**Any authenticated user can view any note.**
 
 #### Delete Note (Protected - Owner Only)
 ```http
@@ -374,8 +376,8 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 - **Password Hashing:** bcrypt with default cost
 - **JWT Authentication:** HS256 algorithm, 7-day expiration
 - **Authorization Middleware:** All notes endpoints require valid JWT
-- **Private Notes:** Users can only view, edit, and delete their own notes
-- **Owner-only Access:** All note operations are restricted to the note owner
+- **Shared Notes:** All authenticated users can view all notes
+- **Owner-only Delete:** Only note owners can delete their own notes
 - **Masked Logging:** Authorization headers are masked in logs
 - **CORS:** Configured for frontend access
 - **Frontend Guards:** Redirects to login if not authenticated
@@ -395,15 +397,15 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 - Fill in title, content, and optional image URL
 - Submit the form
 
-### 4. View Your Notes
-- Only your own notes are displayed on the home page
-- Other users cannot see your notes
+### 4. View All Notes
+- All notes from all users are displayed on the home page
+- Any authenticated user can view any note
 - Click "View" to see note details
 
 ### 5. Delete Your Notes
 - You can only delete your own notes
-- Other users cannot access or delete your notes
-- Click the delete button on your notes
+- Other users can view but cannot delete your notes
+- Click the delete button on your own notes
 
 ### 6. Check Logs
 Connect to PostgreSQL and query logs:
@@ -414,6 +416,40 @@ docker exec -it notes_postgres psql -U postgres -d notes_db
 ```sql
 SELECT * FROM logs ORDER BY datetime DESC LIMIT 10;
 ```
+
+**Example Log Output:**
+```
+id | datetime            | method | endpoint      | request_headers                                    | payload                                          | response_body                                     | status_code
+---+---------------------+--------+---------------+----------------------------------------------------+--------------------------------------------------+---------------------------------------------------+-------------
+1  | 2025-10-15 05:00:00 | POST   | /register     | {"Content-Type":["application/json"],...}          | {"username":"john","password":"secret123"}       | {"message":"User registered successfully",...}    | 201
+2  | 2025-10-15 05:01:00 | POST   | /login        | {"Content-Type":["application/json"],...}          | {"username":"john","password":"secret123"}       | {"token":"eyJhbGc...","user":{...}}               | 200
+3  | 2025-10-15 05:02:00 | POST   | /notes        | {"Authorization":["Bearer ***MASKED***"],...}      | {"title":"My Note","content":"Content here"}     | {"message":"Note created successfully",...}       | 201
+4  | 2025-10-15 05:03:00 | GET    | /notes        | {"Authorization":["Bearer ***MASKED***"],...}      |                                                  | [{"id":1,"title":"My Note",...}]                  | 200
+5  | 2025-10-15 05:04:00 | GET    | /notes/1      | {"Authorization":["Bearer ***MASKED***"],...}      |                                                  | {"id":1,"title":"My Note","content":"...",...}    | 200
+6  | 2025-10-15 05:05:00 | DELETE | /notes/1      | {"Authorization":["Bearer ***MASKED***"],...}      |                                                  | {"message":"Note deleted successfully"}           | 200
+```
+
+## Screenshots
+
+### 1. Login Page
+![Login Page](./screenshots/login.png)
+
+### 2. Register Page
+![Register Page](./screenshots/register.png)
+
+### 3. All Notes - Home Page
+![All Notes](./screenshots/home.png)
+
+### 4. Create New Note
+![Create Note](./screenshots/create-note.png)
+
+### 5. Note Detail
+![Note Detail](./screenshots/note-detail.png)
+
+### 6. Database Logs
+![Database Logs](./screenshots/logs.png)
+
+> **Note:** Create a `screenshots` directory in the root of your project and add the actual screenshots of your running application.
 
 ## Troubleshooting
 

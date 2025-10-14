@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { notesAPI } from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth';
-import { ArrowLeft, ImageIcon } from 'lucide-react';
 
 export default function NewNote() {
   const [title, setTitle] = useState('');
@@ -42,10 +41,9 @@ export default function NewNote() {
           <div className="flex items-center h-16">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+              className="text-gray-600 hover:text-gray-800"
             >
-              <ArrowLeft size={20} />
-              Back to Notes
+              ← Back to Notes
             </button>
           </div>
         </div>
@@ -94,7 +92,6 @@ export default function NewNote() {
 
             <div>
               <label htmlFor="imageUrl" className="block text-sm font-medium text-gray-700 mb-2">
-                <ImageIcon className="inline mr-2" size={18} />
                 Image URL (Optional)
               </label>
               <input

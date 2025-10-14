@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { notesAPI } from '@/lib/api';
 import { isAuthenticated, getUser, removeToken } from '@/lib/auth';
-import { PlusCircle, LogOut, Trash2, Eye } from 'lucide-react';
 
 export default function Home() {
   const [notes, setNotes] = useState([]);
@@ -77,16 +76,14 @@ export default function Home() {
                   <span className="text-gray-700">Hello, <strong>{user.username}</strong></span>
                   <button
                     onClick={() => router.push('/notes/new')}
-                    className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
                   >
-                    <PlusCircle size={20} />
                     New Note
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                    className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
                   >
-                    <LogOut size={20} />
                     Logout
                   </button>
                 </>
@@ -112,7 +109,7 @@ export default function Home() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-6">My Notes</h2>
+        <h2 className="text-3xl font-bold text-gray-800 mb-6">All Notes</h2>
         
         {notes.length === 0 ? (
           <div className="text-center py-12">
@@ -139,17 +136,16 @@ export default function Home() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => router.push(`/notes/${note.id}`)}
-                      className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+                      className="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
                     >
-                      <Eye size={18} />
                       View
                     </button>
                     {user && user.id === note.user_id && (
                       <button
                         onClick={() => handleDelete(note.id)}
-                        className="flex items-center justify-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                        className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
                       >
-                        <Trash2 size={18} />
+                        Delete
                       </button>
                     )}
                   </div>

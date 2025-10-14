@@ -66,16 +66,13 @@ func GetNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Get authenticated user ID from context
-	userID := r.Context().Value(middleware.UserIDKey).(int)
-
+	// Get all notes from all users (shared notes)
 	query := `SELECT n.id, n.user_id, n.title, n.content, n.image_url, n.created_at, n.updated_at, u.username 
 		FROM notes n 
 		JOIN users u ON n.user_id = u.id 
-		WHERE n.user_id = $1
 		ORDER BY n.created_at DESC`
 	
-	rows, err := database.DB.Query(query, userID)
+	rows, err := database.DB.Query(query)
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -107,9 +104,6 @@ func GetNoteByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Get authenticated user ID from context
-	userID := r.Context().Value(middleware.UserIDKey).(int)
-
 	vars := mux.Vars(r)
 	noteID, err := strconv.Atoi(vars["id"])
 	if err != nil {
@@ -119,19 +113,20 @@ func GetNoteByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Allow any authenticated user to view any note (shared notes)
 	var note models.Note
 	query := `SELECT n.id, n.user_id, n.title, n.content, n.image_url, n.created_at, n.updated_at, u.username 
 		FROM notes n 
 		JOIN users u ON n.user_id = u.id 
-		WHERE n.id = $1 AND n.user_id = $2`
+		WHERE n.id = $1`
 	
-	err = database.DB.QueryRow(query, noteID, userID).Scan(&note.ID, &note.UserID, &note.Title, 
+	err = database.DB.QueryRow(query, noteID).Scan(&note.ID, &note.UserID, &note.Title, 
 		&note.Content, &note.ImageURL, &note.CreatedAt, &note.UpdatedAt, &note.Username)
 	
 	if err == sql.ErrNoRows {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(models.ErrorResponse{Error: "Note not found or you don't have permission to view it"})
+		json.NewEncoder(w).Encode(models.ErrorResponse{Error: "Note not found"})
 		return
 	} else if err != nil {
 		w.Header().Set("Content-Type", "application/json")

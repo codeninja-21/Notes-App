@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { notesAPI } from '@/lib/api';
 import { getUser, isAuthenticated, removeToken } from '@/lib/auth';
-import { ArrowLeft, Trash2, Calendar, User } from 'lucide-react';
 
 export default function NoteDetail() {
   const [note, setNote] = useState(null);
@@ -83,17 +82,15 @@ export default function NoteDetail() {
           <div className="flex justify-between items-center h-16">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+              className="text-gray-600 hover:text-gray-800"
             >
-              <ArrowLeft size={20} />
-              Back to Notes
+              ← Back to Notes
             </button>
             {user && user.id === note.user_id && (
               <button
                 onClick={handleDelete}
-                className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
               >
-                <Trash2 size={18} />
                 Delete Note
               </button>
             )}
@@ -115,12 +112,10 @@ export default function NoteDetail() {
             <h1 className="text-4xl font-bold text-gray-800 mb-4">{note.title}</h1>
             
             <div className="flex items-center gap-6 text-sm text-gray-600 mb-6 pb-6 border-b">
-              <div className="flex items-center gap-2">
-                <User size={18} />
+              <div>
                 <span>By: <strong>{note.username}</strong></span>
               </div>
-              <div className="flex items-center gap-2">
-                <Calendar size={18} />
+              <div>
                 <span>{new Date(note.created_at).toLocaleDateString('en-US', {
                   year: 'numeric',
                   month: 'long',

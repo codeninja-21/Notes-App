@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authAPI } from '@/lib/api';
 import { setToken, setUser } from '@/lib/auth';
-import { LogIn } from 'lucide-react';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -39,9 +38,6 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8">
         <div className="text-center mb-8">
-          <div className="inline-block bg-indigo-100 p-3 rounded-full mb-4">
-            <LogIn className="text-indigo-600" size={32} />
-          </div>
           <h1 className="text-3xl font-bold text-gray-800">Welcome Back</h1>
           <p className="text-gray-600 mt-2">Login to your account</p>
         </div>
