@@ -41,8 +41,19 @@ func CreateNote(w http.ResponseWriter, r *http.Request) {
 		VALUES ($1, $2, $3, $4) 
 		RETURNING id, user_id, title, content, image_url, created_at, updated_at`
 	
-	err := database.DB.QueryRow(query, userID, req.Title, req.Content, req.ImageURL).
-		Scan(&note.ID, &note.UserID, &note.Title, &note.Content, &note.ImageURL, &note.CreatedAt, &note.UpdatedAt)
+	// Handle optional image_url field
+	var imageURL sql.NullString
+	if req.ImageURL != "" {
+		imageURL = sql.NullString{String: req.ImageURL, Valid: true}
+	}
+	
+	var returnedImageURL sql.NullString
+	err := database.DB.QueryRow(query, userID, req.Title, req.Content, imageURL).
+		Scan(&note.ID, &note.UserID, &note.Title, &note.Content, &returnedImageURL, &note.CreatedAt, &note.UpdatedAt)
+	
+	if returnedImageURL.Valid {
+		note.ImageURL = returnedImageURL.String
+	}
 	
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
@@ -84,10 +95,14 @@ func GetNotes(w http.ResponseWriter, r *http.Request) {
 	notes := []models.Note{}
 	for rows.Next() {
 		var note models.Note
-		err := rows.Scan(&note.ID, &note.UserID, &note.Title, &note.Content, &note.ImageURL, 
+		var imageURL sql.NullString
+		err := rows.Scan(&note.ID, &note.UserID, &note.Title, &note.Content, &imageURL, 
 			&note.CreatedAt, &note.UpdatedAt, &note.Username)
 		if err != nil {
 			continue
+		}
+		if imageURL.Valid {
+			note.ImageURL = imageURL.String
 		}
 		notes = append(notes, note)
 	}
@@ -115,13 +130,18 @@ func GetNoteByID(w http.ResponseWriter, r *http.Request) {
 
 	// Allow any authenticated user to view any note (shared notes)
 	var note models.Note
+	var imageURL sql.NullString
 	query := `SELECT n.id, n.user_id, n.title, n.content, n.image_url, n.created_at, n.updated_at, u.username 
 		FROM notes n 
 		JOIN users u ON n.user_id = u.id 
 		WHERE n.id = $1`
 	
 	err = database.DB.QueryRow(query, noteID).Scan(&note.ID, &note.UserID, &note.Title, 
-		&note.Content, &note.ImageURL, &note.CreatedAt, &note.UpdatedAt, &note.Username)
+		&note.Content, &imageURL, &note.CreatedAt, &note.UpdatedAt, &note.Username)
+	
+	if imageURL.Valid {
+		note.ImageURL = imageURL.String
+	}
 	
 	if err == sql.ErrNoRows {
 		w.Header().Set("Content-Type", "application/json")

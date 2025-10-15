@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Private Notes App",
-  description: "Your private notes application",
+  title: "Notes App",
+  description: "Your notes application",
 };
 
 export default function RootLayout({ children }) {
